@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>buysmart.ai — Your AI Shopping Assistant</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+    :root {
+      --lavender: #C5BBF4;
+      --rose: #F8D9D9;
+      --orchid: #CE94D7;
+      --blush: #D59FD1;
+      --peach: #E9BDC2;
+      --honey: #FEDEB3;
+      --deep-purple: #54518E;
+      --text: #2a2640;
+      --text-muted: #6b6589;
+    }
+
+    html { scroll-behavior: smooth }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #faf8ff;
+      position: relative;
+    }
+
+    /* === BACKGROUND ATMOSPHERE === */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 20%, rgba(197,187,244,0.35) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 50% at 85% 30%, rgba(248,217,217,0.4) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 70% at 50% 80%, rgba(254,222,179,0.3) 0%, transparent 50%),
+        radial-gradient(ellipse 40% 40% at 30% 60%, rgba(206,148,215,0.15) 0%, transparent 50%);
+      z-index: -1;
+      animation: bgShift 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgShift {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0.85; transform: scale(1.05); }
+    }
+
+    /* === GRAIN OVERLAY === */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* === LAYOUT === */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* === HEADER / NAV === */
+    header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 0 20px;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .logo svg { width: 40px; height: 40px; }
+
+    .logo-text {
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-text .ai {
+      background: linear-gradient(135deg, var(--orchid), var(--lavender));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: 100px;
+      background: rgba(197,187,244,0.15);
+      border: 1px solid rgba(197,187,244,0.25);
+      color: var(--deep-purple);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-pill .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--orchid);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* === HERO === */
+    .hero {
+      text-align: center;
+      margin-top: 60px;
+      animation: fadeUp 1s 0.2s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero h1 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: clamp(40px, 6vw, 72px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--orchid), #b68ae0, var(--lavender));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(16px, 2vw, 19px);
+      line-height: 1.6;
+      color: var(--text-muted);
+      max-width: 540px;
+      margin: 0 auto 40px;
+      font-weight: 300;
+    }
+
+    /* === VIDEO BROWSER FRAME === */
+    .video-section {
+      width: 100%;
+      max-width: 900px;
+      animation: fadeUp 1s 0.5s ease both;
+      margin-bottom: 60px;
+    }
+
+    .browser-frame {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow:
+        0 2px 4px rgba(42,38,64,0.04),
+        0 8px 24px rgba(42,38,64,0.06),
+        0 24px 64px rgba(197,187,244,0.15);
+      border: 1px solid rgba(197,187,244,0.2);
+    }
+
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 18px;
+      background: linear-gradient(180deg, #fdfcff 0%, #f8f6ff 100%);
+      border-bottom: 1px solid rgba(197,187,244,0.15);
+    }
+
+    .browser-dot {
+      width: 11px; height: 11px;
+      border-radius: 50%;
+    }
+    .browser-dot:nth-child(1) { background: #ffb5b5; }
+    .browser-dot:nth-child(2) { background: #ffe0a3; }
+    .browser-dot:nth-child(3) { background: #b5e6c5; }
+
+    .browser-url {
+      flex: 1;
+      margin-left: 10px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: rgba(197,187,244,0.1);
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .browser-frame video {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #1a1625;
+    }
+
+    /* === FEATURES STRIP === */
+    .features {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-bottom: 50px;
+      animation: fadeUp 1s 0.8s ease both;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    .feature-icon {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(197,187,244,0.2), rgba(248,217,217,0.2));
+      flex-shrink: 0;
+    }
+
+    .feature-icon svg {
+      width: 16px; height: 16px;
+      stroke: var(--deep-purple);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* === COMING SOON BUTTON === */
+    .cta-area {
+      text-align: center;
+      margin-bottom: 80px;
+      animation: fadeUp 1s 1s ease both;
+    }
+
+    .coming-soon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 36px;
+      border-radius: 100px;
+      background: linear-gradient(135deg, var(--lavender), var(--blush), var(--honey));
+      background-size: 200% 200%;
+      animation: gradientMove 4s ease-in-out infinite;
+      border: none;
+      cursor: default;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      box-shadow:
+        0 2px 8px rgba(206,148,215,0.2),
+        0 8px 32px rgba(197,187,244,0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .coming-soon-btn:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 4px 12px rgba(206,148,215,0.25),
+        0 12px 40px rgba(197,187,244,0.2);
+    }
+
+    @keyframes gradientMove {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .coming-soon-btn .sparkle {
+      font-size: 14px;
+      animation: twinkle 2s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.5; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+
+    .cta-sub {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    /* === FOOTER === */
+    footer {
+      width: 100%;
+      padding: 24px 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 300;
+      border-top: 1px solid rgba(197,187,244,0.15);
+      animation: fadeUp 1s 1.2s ease both;
+    }
+
+    footer a {
+      color: var(--deep-purple);
+      text-decoration: none;
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 640px) {
+      header { padding: 20px 0 16px; }
+      .hero { margin-top: 36px; }
+      .hero h1 { margin-bottom: 16px; }
+      .hero p { margin-bottom: 28px; }
+      .browser-frame { border-radius: 12px; }
+      .browser-bar { padding: 10px 14px; }
+      .browser-dot { width: 9px; height: 9px; }
+      .features { gap: 20px; }
+      .feature { font-size: 13px; }
+      .coming-soon-btn { padding: 14px 28px; font-size: 15px; }
+      .nav-pill { padding: 6px 14px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- Header -->
+    <header>
+      <a class="logo" href="#">
+        <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72" fill="none">
+          <path d="M55.8984 0H16.1016C7.20892 0 0 7.20892 0 16.1016V55.8984C0 64.7911 7.20892 72 16.1016 72H55.8984C64.7911 72 72 64.7911 72 55.8984V16.1016C72 7.20892 64.7911 0 55.8984 0Z" fill="url(#lg1)"/>
+          <path d="M49.7644 53.1562H25.5938C18.8438 53.1562 22.7812 59.625 18 57.9375C12.0403 55.8338 9 49.7812 9 39.6225V25.3294C9 18.3319 14.6728 12.6562 21.6731 12.6562H49.7644C56.7619 12.6562 62.4375 18.3291 62.4375 25.3294V40.4831C62.4375 47.4806 56.7647 53.1562 49.7644 53.1562Z" fill="white"/>
+          <mask id="m1" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="23" y="23" width="26" height="16">
+            <path d="M48.375 25.875C48.375 24.6319 47.3681 23.625 46.125 23.625C44.8819 23.625 43.875 24.6319 43.875 25.875C43.875 26.8622 44.5106 27.6975 45.3937 28.0013C45.3234 28.0941 45.2812 28.2094 45.2812 28.3359C45.2812 33.5306 41.0541 37.7578 35.8594 37.7578C30.6647 37.7578 26.4375 33.5306 26.4375 28.3359C26.4375 28.2094 26.3953 28.0941 26.325 28.0013C27.2082 27.6975 27.8438 26.8622 27.8438 25.875C27.8438 24.6319 26.8369 23.625 25.5938 23.625C24.3506 23.625 23.3438 24.6319 23.3438 25.875C23.3438 27.0394 24.2269 27.9956 25.3603 28.1137C25.3294 28.1812 25.3125 28.2572 25.3125 28.3359C25.3125 34.1522 30.0431 38.8828 35.8594 38.8828C41.6756 38.8828 46.4062 34.1522 46.4062 28.3359C46.4062 28.2572 46.3894 28.1812 46.3585 28.1137C47.4919 27.9956 48.375 27.0394 48.375 25.875Z" fill="white"/>
+          </mask>
+          <g mask="url(#m1)">
+            <path d="M55.8984 0H16.1016C7.20892 0 0 7.20892 0 16.1016V55.8984C0 64.7911 7.20892 72 16.1016 72H55.8984C64.7911 72 72 64.7911 72 55.8984V16.1016C72 7.20892 64.7911 0 55.8984 0Z" fill="url(#lg2)"/>
+          </g>
+          <defs>
+            <linearGradient id="lg1" x1="-16.0714" y1="51.4286" x2="144.643" y2="72" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#C5BBF4"/><stop offset="1" stop-color="#F8D9D9"/>
+            </linearGradient>
+            <linearGradient id="lg2" x1="4.42125" y1="6.83156" x2="66.2737" y2="63.9647" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#CE94D7"/><stop offset="0.23" stop-color="#D59FD1"/><stop offset="0.64" stop-color="#E9BDC2"/><stop offset="1" stop-color="#FEDEB3"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="logo-text">buysmart<span class="ai">.ai</span></span>
+      </a>
+      <div class="nav-pill">
+        <span class="dot"></span>
+        Paused
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Your <em>AI Shopping</em><br>Assistant, Reimagined</h1>
+      <p>Say goodbye to endless scrolling. Stella finds the perfect products for you — unbiased, personalized, and effortless.</p>
+    </section>
+
+    <!-- Video -->
+    <section class="video-section">
+      <div class="browser-frame">
+        <div class="browser-bar">
+          <div class="browser-dot"></div>
+          <div class="browser-dot"></div>
+          <div class="browser-dot"></div>
+          <div class="browser-url">buysmart.ai</div>
+        </div>
+        <video autoplay loop muted playsinline>
+          <source src="demo.mp4" type="video/mp4">
+        </video>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        No ads, only unbiased picks
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </div>
+        Shop across any store
+      </div>
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </div>
+        Personalized to you
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-area">
+      <button class="coming-soon-btn" disabled>
+        <span class="sparkle">&#10024;</span>
+        Coming Soon
+      </button>
+      <p class="cta-sub">We're working on something new. Stay tuned.</p>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+      &copy; 2024 buysmart.ai, Inc. &nbsp;&middot;&nbsp; Built with care by the BuySmart team
+    </footer>
+
+  </div>
+</body>
+</html>
